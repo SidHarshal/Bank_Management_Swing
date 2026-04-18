@@ -2,20 +2,38 @@ package Banking_System;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.*;
 
-public class MainWindow{
-    LoginPage login = new LoginPage();
-    
-    MainWindow(){
-        JFrame frame = new JFrame("Banking System");
+public class MainWindow {
+
+    JFrame frame;
+    CardLayout cl;          // 🔥 NEW: Layout to switch screens
+    JPanel mainPanel;       // 🔥 NEW: Container holding all screens
+
+    LoginPage login;
+    DashBoard dash;
+
+    MainWindow() {
+        frame = new JFrame("Banking System");
+        frame.setSize(900, 600);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setSize(900,600);
         frame.setResizable(false);
-        frame.setLayout(null);
 
-        // Login Page
-        frame.add(login.loginPanel);
+        // 🔥 NEW: CardLayout setup
+        cl = new CardLayout();
+        mainPanel = new JPanel(cl);
+
+        // 🔥 Create dashboard first
+        dash = new DashBoard();
+
+        // 🔥 Pass mainPanel + layout to login page
+        login = new LoginPage(mainPanel, cl);
+
+        // 🔥 Add both screens to main panel
+        mainPanel.add(login.loginPanel, "login");
+        mainPanel.add(dash.dashPanel, "dashboard");
+
+        // 🔥 Add main panel to frame
+        frame.add(mainPanel);
 
         frame.setVisible(true);
     }

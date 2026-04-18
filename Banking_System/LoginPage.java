@@ -1,29 +1,49 @@
 package Banking_System;
 
-import java.util.*;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 
 public class LoginPage {
+
     JPanel loginPanel;
     JLabel lName, lPassword;
     JTextField tName, tPassword;
     JButton bLogin, bRegister;
+    JLabel heading;
 
-    LoginPage() {
-        // Main Window Panel
+    // 🔥 NEW: Needed for screen switching
+    CardLayout cl;
+    JPanel mainPanel;
+
+    // 🔥 MODIFIED constructor (receives mainPanel + layout)
+    LoginPage(JPanel mainPanel, CardLayout cl) {
+        this.mainPanel = mainPanel;
+        this.cl = cl;
+
         loginPanel = new JPanel();
         loginPanel.setBounds(0, 0, 900, 600);
         loginPanel.setLayout(null);
+        loginPanel.setBackground(new Color(100, 132, 179));
 
-        // Login Panel
+        // Heading
+        heading = new JLabel(" Login Page");
+        heading.setFont(new Font("Arial", Font.BOLD, 40));
+        heading.setBounds(330, 90, 245, 60);
+        heading.setBorder(BorderFactory.createLineBorder(new Color(230, 240, 255), 5));
+        heading.setForeground(new Color(230, 240, 255));
+        heading.setBackground(new Color(80, 101, 133));
+        heading.setOpaque(true);
+        loginPanel.add(heading);
+
+        // Inner Panel
         JPanel panel = new JPanel();
         panel.setLayout(null);
         panel.setBounds(250, 175, 400, 250);
-        panel.setBackground(Color.GRAY);
+        panel.setBackground(new Color(230, 240, 255));
+        panel.setBorder(BorderFactory.createLineBorder(new Color(80, 101, 133), 7));
 
-        // labels
+        // Labels
         lName = new JLabel("Username");
         lName.setBounds(40, 40, 100, 30);
         lName.setFont(new Font("Arial", Font.BOLD, 20));
@@ -34,21 +54,22 @@ public class LoginPage {
         lPassword.setFont(new Font("Arial", Font.BOLD, 20));
         panel.add(lPassword);
 
-        // text fields
+        // Text fields
         tName = new JTextField();
-        tName.setBounds(150, 40, 200, 30);
-        tName.setText("Enter username");
+        tName.setBounds(150, 35, 200, 40);
+        tName.setText("Enter username");   // 🔥 FIXED: removed extra spaces
         tName.setForeground(Color.GRAY);
+
         tName.addFocusListener(new FocusAdapter() {
             public void focusGained(FocusEvent e) {
-                if (tName.getText().equals("Enter username")) {
+                if (tName.getText().trim().equals("Enter username")) {
                     tName.setText("");
                     tName.setForeground(Color.BLACK);
                 }
             }
 
             public void focusLost(FocusEvent e) {
-                if (tName.getText().isEmpty()) {
+                if (tName.getText().trim().isEmpty()) {
                     tName.setText("Enter username");
                     tName.setForeground(Color.GRAY);
                 }
@@ -56,20 +77,21 @@ public class LoginPage {
         });
         panel.add(tName);
 
-        tPassword = new JTextField();
-        tPassword.setBounds(150, 100, 200, 30);
-        tPassword.setText("Enter password");
+        tPassword = new JTextField(); // (you can upgrade to JPasswordField later)
+        tPassword.setBounds(150, 95, 200, 40);
+        tPassword.setText("Enter password");  // 🔥 FIXED spaces
         tPassword.setForeground(Color.GRAY);
+
         tPassword.addFocusListener(new FocusAdapter() {
             public void focusGained(FocusEvent e) {
-                if (tPassword.getText().equals("Enter password")) {
+                if (tPassword.getText().trim().equals("Enter password")) {
                     tPassword.setText("");
                     tPassword.setForeground(Color.BLACK);
                 }
             }
 
             public void focusLost(FocusEvent e) {
-                if (tPassword.getText().isEmpty()) {
+                if (tPassword.getText().trim().isEmpty()) {
                     tPassword.setText("Enter password");
                     tPassword.setForeground(Color.GRAY);
                 }
@@ -79,10 +101,47 @@ public class LoginPage {
 
         loginPanel.add(panel);
 
-        loginPanel.setFocusable(true);
+        // Buttons
+        bLogin = new JButton("Login");
+        bLogin.setBounds(80, 180, 120, 40);
+        bLogin.setFont(new Font("Arial", Font.BOLD, 15));
+        bLogin.setBackground(new Color(29, 88, 184));
+        bLogin.setForeground(Color.WHITE);
+        bLogin.setFocusable(false);
+        bLogin.addActionListener(this::logFunc);
+        panel.add(bLogin);
 
-        SwingUtilities.invokeLater(() -> {
-            loginPanel.requestFocusInWindow();
-        });
+        bRegister = new JButton("Register");
+        bRegister.setBounds(220, 180, 120, 40);
+        bRegister.setFont(new Font("Arial", Font.BOLD, 15));
+        bRegister.setBackground(new Color(41, 143, 84));
+        bRegister.setForeground(Color.WHITE);
+        bRegister.setFocusable(false);
+        panel.add(bRegister);
+    }
+
+    // 🔥 FIXED login logic
+    public void logFunc(ActionEvent e) {
+        String username = tName.getText().trim();
+        String password = tPassword.getText().trim();
+
+        // 🔥 Proper empty + placeholder check
+        if (username.isEmpty() || password.isEmpty()
+                || username.equals("Enter username")
+                || password.equals("Enter password")) {
+
+            JOptionPane.showMessageDialog(loginPanel, "Fields cannot be empty");
+            return;
+        }
+
+        // 🔥 FIXED: use .equals instead of ==
+        if (username.equals("admin") && password.equals("admin")) {
+            JOptionPane.showMessageDialog(loginPanel, "Login Successful");
+
+            // 🔥 MAIN MAGIC: switch screen
+            cl.show(mainPanel, "dashboard");
+        } else {
+            JOptionPane.showMessageDialog(loginPanel, "Invalid username or password");
+        }
     }
 }
