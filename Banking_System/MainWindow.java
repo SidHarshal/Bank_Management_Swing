@@ -22,12 +22,12 @@ public class MainWindow {
         cl = new CardLayout();
         mainPanel = new JPanel(cl);
 
-        // 🔥 Create dashboard first
-        dash = new DashBoard();
-
+        
         // 🔥 Pass mainPanel + layout to login page
         login = new LoginPage(mainPanel, cl);
-
+        // 🔥 Create dashboard first
+        dash = new DashBoard();
+        
         // 🔥 Add both screens to main panel
         mainPanel.add(login.loginPanel, "login");
         mainPanel.add(dash.dashPanel, "dashboard");
