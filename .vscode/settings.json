@@ -1,0 +1,9 @@
+{
+    "java.project.sourcePaths": [
+        ".",
+        "Practice"
+    ],
+    "java.project.referencedLibraries": [
+        "Banking_System\\lib\\mysql-connector-j-9.6.0.jar"
+    ]
+}

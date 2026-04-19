@@ -1,5 +1,6 @@
 package Banking_System;
 
+import java.util.*;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
@@ -11,6 +12,7 @@ public class LoginPage {
     JTextField tName, tPassword;
     JButton bLogin, bRegister;
     JLabel heading;
+    UserService userService;
 
     // 🔥 NEW: Needed for screen switching
     CardLayout cl;
@@ -25,6 +27,9 @@ public class LoginPage {
         loginPanel.setBounds(0, 0, 900, 600);
         loginPanel.setLayout(null);
         loginPanel.setBackground(new Color(100, 132, 179));
+
+        // User Service
+        userService = new UserService();
 
         // Heading
         heading = new JLabel(" Login Page");
@@ -117,6 +122,7 @@ public class LoginPage {
         bRegister.setBackground(new Color(41, 143, 84));
         bRegister.setForeground(Color.WHITE);
         bRegister.setFocusable(false);
+        bRegister.addActionListener(this::regFunc);
         panel.add(bRegister);
     }
 
@@ -134,8 +140,8 @@ public class LoginPage {
             return;
         }
 
-        // 🔥 FIXED: use .equals instead of ==
-        if (username.equals("admin") && password.equals("admin")) {
+
+        if (userService.login(username, password)) {
             JOptionPane.showMessageDialog(loginPanel, "Login Successful");
 
             // 🔥 MAIN MAGIC: switch screen
@@ -143,5 +149,26 @@ public class LoginPage {
         } else {
             JOptionPane.showMessageDialog(loginPanel, "Invalid username or password");
         }
+    }
+
+    public void regFunc(ActionEvent e){
+        String username = tName.getText().trim();
+        String password = tPassword.getText().trim();
+
+        // 🔥 Proper empty + placeholder check
+        if (username.isEmpty() || password.isEmpty()
+                || username.equals("Enter username")
+                || password.equals("Enter password")) {
+
+            JOptionPane.showMessageDialog(loginPanel, "Fields cannot be empty");
+            return;
+        }
+
+        if(userService.register(username, password)){
+            JOptionPane.showMessageDialog(loginPanel, "Registration Successful\nYou can now login with your credentials");
+        } else {
+            JOptionPane.showMessageDialog(loginPanel, "Username already exists");
+        }
+
     }
 }
