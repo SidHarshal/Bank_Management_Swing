@@ -23,7 +23,7 @@ public class MainWindow {
         mainPanel = new JPanel(cl);
 
         // 🔥 Create dashboard first
-        dash = new DashBoard();
+        dash = new DashBoard(mainPanel, cl);
         
         // 🔥 Pass mainPanel + layout to login page
         login = new LoginPage(mainPanel, cl);
@@ -32,7 +32,7 @@ public class MainWindow {
         mainPanel.add(login.loginPanel, "login");
         mainPanel.add(dash.dashPanel, "dashboard");
 
-        cl.show(mainPanel, "dashboard"); // Show dashboard for testing (Temp)
+        // cl.show(mainPanel, "dashboard"); // Show dashboard for testing (Temp)
 
         // 🔥 Add main panel to frame
         frame.add(mainPanel);

@@ -10,47 +10,50 @@ import java.util.*;
 public class UserService {
 
     // Map<String, String> userData = new HashMap<>();
-    
+
     // public UserService() {
-    //     // userData.put("admin", "admin");
+    // // userData.put("admin", "admin");
     // }
 
-    public int login(String username, String password){
-        // return userData.containsKey(username) && userData.get(username).equals(password);
+    public int login(String username, String password) {
+        // return userData.containsKey(username) &&
+        // userData.get(username).equals(password);
 
         String query = "SELECT * FROM users WHERE username = ? AND password = ?";
 
         try (Connection con = DBConnection.getConnection();
-            PreparedStatement ps = con.prepareStatement(query)){
-                
-                ps.setString(1, username);
-                ps.setString(2, password);
+                PreparedStatement ps = con.prepareStatement(query)) {
+            System.out.println("Username: " + username);
+            System.out.println("Password: " + password);
 
-                ResultSet rs = ps.executeQuery();
-                
-                if(rs.next()){
-                    return rs.getInt("user_id");
-                }
-            } catch (Exception e) {
-                e.printStackTrace();
+            ps.setString(1, username);
+            ps.setString(2, password);
+
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                return rs.getInt("user_id");
             }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
 
-        return -1; // Login failed                
+        return -1; // Login failed
     }
-    
-    public boolean register(String username, String password){
+
+    public boolean register(String username, String password) {
         // if(userData.containsKey(username)){
-        //     return false; // Username already exists
+        // return false; // Username already exists
         // }
         // else{
-        //     userData.put(username, password);
-        //     return true; // Registered Successfully
+        // userData.put(username, password);
+        // return true; // Registered Successfully
         // }
 
         String userQuery = "INSERT INTO users(username, password) VALUES(?, ?)";
 
         try (Connection con = DBConnection.getConnection();
-             PreparedStatement ps = con.prepareStatement(userQuery, Statement.RETURN_GENERATED_KEYS)) {
+                PreparedStatement ps = con.prepareStatement(userQuery, Statement.RETURN_GENERATED_KEYS)) {
 
             ps.setString(1, username);
             ps.setString(2, password);
