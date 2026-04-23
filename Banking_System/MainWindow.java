@@ -32,6 +32,8 @@ public class MainWindow {
         mainPanel.add(login.loginPanel, "login");
         mainPanel.add(dash.dashPanel, "dashboard");
 
+        cl.show(mainPanel, "dashboard"); // Show dashboard for testing (Temp)
+
         // 🔥 Add main panel to frame
         frame.add(mainPanel);
 

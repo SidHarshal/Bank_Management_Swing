@@ -2,14 +2,11 @@ package Banking_System;
 
 public class TestUser {
     public static void main(String[] args) {
-        UserService us = new UserService();
+        AccountService acc = new AccountService();
 
-        // Test register
-        boolean reg = us.register("testuser", "1234");
-        System.out.println("Register: " + reg);
+        acc.deposit(1, 500);
+        acc.withdraw(1, 200);
 
-        // Test login
-        int userId = us.login("testuser", "1234");
-        System.out.println("User ID: " + userId);
+        System.out.println(acc.getBalance(1));
     }
 }

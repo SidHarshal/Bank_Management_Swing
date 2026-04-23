@@ -14,6 +14,10 @@ public class LoginPage {
     JLabel heading;
     UserService userService;
 
+    // UserID and Username
+    public static int CurrentuserId;
+    public static String CurrentUsername;
+
     // 🔥 NEW: Needed for screen switching
     CardLayout cl;
     JPanel mainPanel;
@@ -141,10 +145,17 @@ public class LoginPage {
         }
 
 
-        if (userService.login(username, password)) {
+        int userId = userService.login(username, password);
+        if (userId != -1) {
             JOptionPane.showMessageDialog(loginPanel, "Login Successful");
 
-            // 🔥 MAIN MAGIC: switch screen
+            CurrentuserId = userId;
+            CurrentUsername = username;
+
+            System.out.println("Logged in UserID: " + CurrentuserId);
+            System.out.println("Logged in Username: " + CurrentUsername);
+
+            // Switch the Screen to Dashboard
             cl.show(mainPanel, "dashboard");
         } else {
             JOptionPane.showMessageDialog(loginPanel, "Invalid username or password");
