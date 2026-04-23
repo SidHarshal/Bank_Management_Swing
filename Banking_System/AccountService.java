@@ -220,4 +220,31 @@ public class AccountService {
         return transfer(userId, recipientUserName, (double) amount);
     }
 
+    public java.util.List<Object[]> getTransactions(int userId) {
+        java.util.List<Object[]> list = new java.util.ArrayList<>();
+        String query = "SELECT t.type, t.amount, T.date " +
+                "FROM transactions t " +
+                "JOIN accounts a ON t.account_id = a.account_id " +
+                "WHERE a.user_id = ? " +
+                "ORDER BY t.date DESC";
+
+        try {
+            Connection con = DBConnection.getConnection();
+            PreparedStatement ps = con.prepareStatement(query);
+
+            ps.setInt(1, userId);
+
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                Object[] row = {rs.getString("type"), rs.getDouble("amount"), rs.getDate("date")};
+                list.add(row);
+            }
+            
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return list;
+    }
+
 }

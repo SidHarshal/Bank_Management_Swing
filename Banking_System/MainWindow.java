@@ -11,6 +11,7 @@ public class MainWindow {
 
     LoginPage login;
     DashBoard dash;
+    TransactionPage transactionPage;
 
     MainWindow() {
         frame = new JFrame("Banking System");
@@ -22,15 +23,20 @@ public class MainWindow {
         cl = new CardLayout();
         mainPanel = new JPanel(cl);
 
+        // Create transaction page
+        transactionPage = new TransactionPage(mainPanel, cl);
+
         // 🔥 Create dashboard first
-        dash = new DashBoard(mainPanel, cl);
+        dash = new DashBoard(mainPanel, cl, transactionPage);
         
         // 🔥 Pass mainPanel + layout to login page
-        login = new LoginPage(mainPanel, cl);
+        login = new LoginPage(mainPanel, cl, dash);
+
         
         // 🔥 Add screens to main panel
         mainPanel.add(login.loginPanel, "login");
         mainPanel.add(dash.dashPanel, "dashboard");
+        mainPanel.add(transactionPage.panel, "transactions");
 
         // cl.show(mainPanel, "dashboard"); // Show dashboard for testing (Temp)
 

@@ -11,18 +11,21 @@ public class DashBoard {
     JButton bDeposit, bWithdraw, bTransfer, bTransactions, bLogout, bRefresh;
     JButton cDeposit, cWithdraw, cTransfer; // 🔥 Card buttons (separate)
     JLabel welcomeLabel, balanceLabel;
+    JLabel time;
     AccountService accountService;
 
     JPanel mainPanel;
     CardLayout cl;
+    TransactionPage transactionPage; // Reference to transaction page for refreshing
 
-    DashBoard(JPanel mainPanel, CardLayout cl) {
+    DashBoard(JPanel mainPanel, CardLayout cl, TransactionPage transactionPage) {
         this.mainPanel = mainPanel;
         this.cl = cl;
+        this.transactionPage = transactionPage;
 
         // Intializing services
         accountService = new AccountService();
-
+  
         // MAIN PANEL
         dashPanel = new JPanel();
         dashPanel.setLayout(null);
@@ -48,6 +51,10 @@ public class DashBoard {
         bTransfer = createSidebarButton("Transfer", 200);
         bTransactions = createSidebarButton("Transactions", 250);
         bLogout = createSidebarButton("Logout", 450);
+
+        bDeposit.addActionListener(this::handleDeposit);
+        bWithdraw.addActionListener(this::handleWithdraw);
+        bTransfer.addActionListener(this::handleTransfer);
 
         sideBar.add(bDeposit);
         sideBar.add(bWithdraw);
@@ -126,7 +133,7 @@ public class DashBoard {
         JLabel date = new JLabel("Date: " + java.time.LocalDate.now());
         date.setBounds(400, 20, 180, 20);
 
-        JLabel time = new JLabel("Time: " + java.time.LocalTime.now().withNano(0));
+        time = new JLabel();
         time.setBounds(400, 50, 180, 20);
 
         // Add to panel
@@ -146,10 +153,19 @@ public class DashBoard {
         // ======================
         // Action Events
         bLogout.addActionListener(e -> cl.show(mainPanel, "login"));
+        
         bRefresh.addActionListener(e -> {
             double balance = accountService.getBalance(LoginPage.CurrentuserId);
             balanceLabel.setText("₹ " + String.format("%.2f", balance));
         });
+
+        bTransactions.addActionListener(e -> {
+            cl.show(mainPanel, "transactions");
+            transactionPage.refresh();
+        });
+
+        // Start the clock
+        startClock();
 
         // ======================
         // ADD TO MAIN PANEL
@@ -215,47 +231,66 @@ public class DashBoard {
 
     public void handleTransfer(ActionEvent e) {
 
-    JTextField recipientField = new JTextField();
-    JTextField amountField = new JTextField();
-    JPasswordField passwordField = new JPasswordField();
+        JTextField recipientField = new JTextField();
+        JTextField amountField = new JTextField();
+        JPasswordField passwordField = new JPasswordField();
 
-    Object[] message = {
-            "Recipient Username:", recipientField,
-            "Amount:", amountField,
-            "Enter Password:", passwordField
-    };
+        Object[] message = {
+                "Recipient Username:", recipientField,
+                "Amount:", amountField,
+                "Enter Password:", passwordField
+        };
 
-    int option = JOptionPane.showConfirmDialog(null, message, "Transfer Funds", JOptionPane.OK_CANCEL_OPTION);
+        int option = JOptionPane.showConfirmDialog(null, message, "Transfer Funds", JOptionPane.OK_CANCEL_OPTION);
 
-    if (option == JOptionPane.OK_OPTION) {
+        if (option == JOptionPane.OK_OPTION) {
 
-        String recipient = recipientField.getText().trim();
-        String amountStr = amountField.getText().trim();
-        String password = new String(passwordField.getPassword());
+            String recipient = recipientField.getText().trim();
+            String amountStr = amountField.getText().trim();
+            String password = new String(passwordField.getPassword());
 
-        try {
-            double amount = Double.parseDouble(amountStr);
+            try {
+                double amount = Double.parseDouble(amountStr);
 
-            // 🔥 Verify password first
-            UserService userService = new UserService();
-            int check = userService.login(LoginPage.CurrentUsername, password);
+                // 🔥 Verify password first
+                UserService userService = new UserService();
+                int check = userService.login(LoginPage.CurrentUsername, password);
 
-            if (check == -1) {
-                JOptionPane.showMessageDialog(null, "Wrong Password");
-                return;
+                if (check == -1) {
+                    JOptionPane.showMessageDialog(null, "Wrong Password");
+                    return;
+                }
+
+                // 🔥 Perform transfer
+                if (accountService.transfer(LoginPage.CurrentuserId, recipient, amount)) {
+                    JOptionPane.showMessageDialog(null, "Transfer Successful");
+                    bRefresh.doClick();
+                } else {
+                    JOptionPane.showMessageDialog(null, "Transfer Failed");
+                }
+
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(null, "Invalid Input");
             }
-
-            // 🔥 Perform transfer
-            if (accountService.transfer(LoginPage.CurrentuserId, recipient, amount)) {
-                JOptionPane.showMessageDialog(null, "Transfer Successful");
-                bRefresh.doClick();
-            } else {
-                JOptionPane.showMessageDialog(null, "Transfer Failed");
-            }
-
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(null, "Invalid Input");
         }
     }
+
+    public void updateWelcome() {
+        welcomeLabel.setText("Welcome, " + LoginPage.CurrentUsername);
+    }
+
+    public void loadBalance() {
+        double balance = accountService.getBalance(LoginPage.CurrentuserId);
+        balanceLabel.setText("₹ " + String.format("%.2f", balance));
+    }
+
+    public void startClock() {
+    javax.swing.Timer timer = new javax.swing.Timer(1000, e -> {
+        String currentTime = java.time.LocalTime.now()
+                .format(java.time.format.DateTimeFormatter.ofPattern("hh:mm:ss a"));
+
+        time.setText("Time: " + currentTime);
+    });
+    timer.start();
 }
 }

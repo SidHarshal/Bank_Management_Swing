@@ -9,7 +9,8 @@ public class LoginPage {
 
     JPanel loginPanel;
     JLabel lName, lPassword;
-    JTextField tName, tPassword;
+    JTextField tName;
+    JPasswordField tPassword; // 🔥 FIXED: changed to JPasswordField for better security
     JButton bLogin, bRegister;
     JLabel heading;
     UserService userService;
@@ -21,11 +22,13 @@ public class LoginPage {
     // 🔥 NEW: Needed for screen switching
     CardLayout cl;
     JPanel mainPanel;
+    DashBoard dash;
 
     // 🔥 MODIFIED constructor (receives mainPanel + layout)
-    LoginPage(JPanel mainPanel, CardLayout cl) {
+    LoginPage(JPanel mainPanel, CardLayout cl, DashBoard dash) {
         this.mainPanel = mainPanel;
         this.cl = cl;
+        this.dash = dash;
 
         loginPanel = new JPanel();
         loginPanel.setBounds(0, 0, 900, 600);
@@ -66,7 +69,7 @@ public class LoginPage {
         // Text fields
         tName = new JTextField();
         tName.setBounds(150, 35, 200, 40);
-        tName.setText("Enter username");   // 🔥 FIXED: removed extra spaces
+        tName.setText("Enter username"); // 🔥 FIXED: removed extra spaces
         tName.setForeground(Color.GRAY);
 
         tName.addFocusListener(new FocusAdapter() {
@@ -86,23 +89,32 @@ public class LoginPage {
         });
         panel.add(tName);
 
-        tPassword = new JTextField(); // (you can upgrade to JPasswordField later)
+        tPassword = new JPasswordField();
         tPassword.setBounds(150, 95, 200, 40);
-        tPassword.setText("Enter password");  // 🔥 FIXED spaces
+        tPassword.setText("Enter password");
         tPassword.setForeground(Color.GRAY);
+
+        // 🔥 IMPORTANT: show text instead of **** initially
+        tPassword.setEchoChar((char) 0);
 
         tPassword.addFocusListener(new FocusAdapter() {
             public void focusGained(FocusEvent e) {
-                if (tPassword.getText().trim().equals("Enter password")) {
+                if (String.valueOf(tPassword.getPassword()).equals("Enter password")) {
                     tPassword.setText("");
                     tPassword.setForeground(Color.BLACK);
+
+                    // 🔥 Enable masking again
+                    tPassword.setEchoChar('•');
                 }
             }
 
             public void focusLost(FocusEvent e) {
-                if (tPassword.getText().trim().isEmpty()) {
+                if (tPassword.getPassword().length == 0) {
                     tPassword.setText("Enter password");
                     tPassword.setForeground(Color.GRAY);
+
+                    // 🔥 Disable masking for placeholder
+                    tPassword.setEchoChar((char) 0);
                 }
             }
         });
@@ -144,7 +156,6 @@ public class LoginPage {
             return;
         }
 
-
         int userId = userService.login(username, password);
         if (userId != -1) {
             JOptionPane.showMessageDialog(loginPanel, "Login Successful");
@@ -152,17 +163,19 @@ public class LoginPage {
             CurrentuserId = userId;
             CurrentUsername = username;
 
-            System.out.println("Logged in UserID: " + CurrentuserId);
-            System.out.println("Logged in Username: " + CurrentUsername);
+            // System.out.println("Logged in UserID: " + CurrentuserId);
+            // System.out.println("Logged in Username: " + CurrentUsername);
 
             // Switch the Screen to Dashboard
             cl.show(mainPanel, "dashboard");
+            dash.updateWelcome(); // Update welcome message with username
+            dash.loadBalance(); // Load and display current balance
         } else {
             JOptionPane.showMessageDialog(loginPanel, "Invalid username or password");
         }
     }
 
-    public void regFunc(ActionEvent e){
+    public void regFunc(ActionEvent e) {
         String username = tName.getText().trim();
         String password = tPassword.getText().trim();
 
@@ -175,8 +188,9 @@ public class LoginPage {
             return;
         }
 
-        if(userService.register(username, password)){
-            JOptionPane.showMessageDialog(loginPanel, "Registration Successful\nYou can now login with your credentials");
+        if (userService.register(username, password)) {
+            JOptionPane.showMessageDialog(loginPanel,
+                    "Registration Successful\nYou can now login with your credentials");
         } else {
             JOptionPane.showMessageDialog(loginPanel, "Username already exists");
         }

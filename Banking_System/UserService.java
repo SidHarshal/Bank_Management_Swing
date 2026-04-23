@@ -23,8 +23,8 @@ public class UserService {
 
         try (Connection con = DBConnection.getConnection();
                 PreparedStatement ps = con.prepareStatement(query)) {
-            System.out.println("Username: " + username);
-            System.out.println("Password: " + password);
+            // System.out.println("Username: " + username);
+            // System.out.println("Password: " + password);
 
             ps.setString(1, username);
             ps.setString(2, password);
