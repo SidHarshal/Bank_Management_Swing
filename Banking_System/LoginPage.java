@@ -10,7 +10,7 @@ public class LoginPage {
     JPanel loginPanel;
     JLabel lName, lPassword;
     JTextField tName;
-    JPasswordField tPassword; // 🔥 FIXED: changed to JPasswordField for better security
+    JPasswordField tPassword; // FIXED: changed to JPasswordField for better security
     JButton bLogin, bRegister;
     JLabel heading;
     UserService userService;
@@ -19,12 +19,13 @@ public class LoginPage {
     public static int CurrentuserId;
     public static String CurrentUsername;
 
-    // 🔥 NEW: Needed for screen switching
+    // Needed for screen switching
     CardLayout cl;
     JPanel mainPanel;
     DashBoard dash;
 
-    // 🔥 MODIFIED constructor (receives mainPanel + layout)
+    // MODIFIED constructor (receives mainPanel + layout)
+
     LoginPage(JPanel mainPanel, CardLayout cl, DashBoard dash) {
         this.mainPanel = mainPanel;
         this.cl = cl;
@@ -32,45 +33,67 @@ public class LoginPage {
 
         loginPanel = new JPanel();
         loginPanel.setBounds(0, 0, 900, 600);
-        loginPanel.setLayout(null);
-        loginPanel.setBackground(new Color(100, 132, 179));
+        loginPanel.setLayout(new GridLayout(1, 2)); // CHANGED: split layout
 
         // User Service
         userService = new UserService();
 
-        // Heading
-        heading = new JLabel(" Login Page");
-        heading.setFont(new Font("Arial", Font.BOLD, 40));
-        heading.setBounds(330, 90, 245, 60);
-        heading.setBorder(BorderFactory.createLineBorder(new Color(230, 240, 255), 5));
-        heading.setForeground(new Color(230, 240, 255));
-        heading.setBackground(new Color(80, 101, 133));
-        heading.setOpaque(true);
-        loginPanel.add(heading);
+        // LEFT PANEL (IMAGE / BRANDING)
 
-        // Inner Panel
-        JPanel panel = new JPanel();
-        panel.setLayout(null);
-        panel.setBounds(250, 175, 400, 250);
-        panel.setBackground(new Color(230, 240, 255));
-        panel.setBorder(BorderFactory.createLineBorder(new Color(80, 101, 133), 7));
+        JPanel leftPanel = new JPanel();
+        leftPanel.setBackground(new Color(40, 75, 140));
+        leftPanel.setLayout(null);
+
+        JLabel appName = new JLabel("My Bank");
+        appName.setBounds(80, 200, 250, 50);
+        appName.setForeground(Color.WHITE);
+        appName.setFont(new Font("Segoe UI", Font.BOLD, 32));
+
+        JLabel tagline = new JLabel("Secure Banking System");
+        tagline.setBounds(80, 260, 250, 30);
+        tagline.setForeground(Color.WHITE);
+
+        // image path
+        ImageIcon icon = new ImageIcon(getClass().getResource("/Banking_System/assets/Bank_Login_Image.png"));
+
+        // Scaling image to fit left panel properly
+        Image img = icon.getImage().getScaledInstance(450, 600, Image.SCALE_SMOOTH);
+
+        JLabel image = new JLabel(new ImageIcon(img));
+        image.setBounds(0, 0, 450, 600);
+
+        leftPanel.add(image);
+        leftPanel.add(appName);
+        leftPanel.add(tagline);
+
+        // RIGHT PANEL (LOGIN FORM)
+        JPanel rightPanel = new JPanel();
+        rightPanel.setLayout(null);
+        rightPanel.setBackground(new Color(245, 247, 250));
+
+        // Heading
+        heading = new JLabel("Login");
+        heading.setFont(new Font("Segoe UI", Font.BOLD, 28));
+        heading.setBounds(150, 80, 200, 40);
+        rightPanel.add(heading);
 
         // Labels
         lName = new JLabel("Username");
-        lName.setBounds(40, 40, 100, 30);
-        lName.setFont(new Font("Arial", Font.BOLD, 20));
-        panel.add(lName);
+        lName.setBounds(80, 150, 100, 30);
+        lName.setFont(new Font("Arial", Font.BOLD, 16));
+        rightPanel.add(lName);
 
         lPassword = new JLabel("Password");
-        lPassword.setBounds(40, 100, 100, 30);
-        lPassword.setFont(new Font("Arial", Font.BOLD, 20));
-        panel.add(lPassword);
+        lPassword.setBounds(80, 220, 100, 30);
+        lPassword.setFont(new Font("Arial", Font.BOLD, 16));
+        rightPanel.add(lPassword);
 
         // Text fields
         tName = new JTextField();
-        tName.setBounds(150, 35, 200, 40);
-        tName.setText("Enter username"); // 🔥 FIXED: removed extra spaces
+        tName.setBounds(180, 145, 220, 40);
+        tName.setText("Enter username");
         tName.setForeground(Color.GRAY);
+        tName.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
 
         tName.addFocusListener(new FocusAdapter() {
             public void focusGained(FocusEvent e) {
@@ -87,14 +110,14 @@ public class LoginPage {
                 }
             }
         });
-        panel.add(tName);
+        rightPanel.add(tName);
 
         tPassword = new JPasswordField();
-        tPassword.setBounds(150, 95, 200, 40);
+        tPassword.setBounds(180, 215, 220, 40);
         tPassword.setText("Enter password");
         tPassword.setForeground(Color.GRAY);
+        tPassword.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
 
-        // 🔥 IMPORTANT: show text instead of **** initially
         tPassword.setEchoChar((char) 0);
 
         tPassword.addFocusListener(new FocusAdapter() {
@@ -102,8 +125,6 @@ public class LoginPage {
                 if (String.valueOf(tPassword.getPassword()).equals("Enter password")) {
                     tPassword.setText("");
                     tPassword.setForeground(Color.BLACK);
-
-                    // 🔥 Enable masking again
                     tPassword.setEchoChar('•');
                 }
             }
@@ -112,42 +133,68 @@ public class LoginPage {
                 if (tPassword.getPassword().length == 0) {
                     tPassword.setText("Enter password");
                     tPassword.setForeground(Color.GRAY);
-
-                    // 🔥 Disable masking for placeholder
                     tPassword.setEchoChar((char) 0);
                 }
             }
         });
-        panel.add(tPassword);
+        rightPanel.add(tPassword);
 
-        loginPanel.add(panel);
+        // BOTTOM INFO PANEL
+
+        JPanel infoPanel = new JPanel();
+        infoPanel.setBounds(80, 400, 320, 120);
+        infoPanel.setBackground(new Color(230, 235, 245));
+        infoPanel.setLayout(null);
+
+        // Title
+        JLabel infoTitle = new JLabel("Why choose us?");
+        infoTitle.setBounds(10, 5, 200, 25);
+        infoTitle.setFont(new Font("Segoe UI", Font.BOLD, 14));
+
+        // Info text
+        JLabel infoText = new JLabel(
+                "<html>• Secure transactions<br>• Fast transfers<br>• Easy account management</html>");
+        infoText.setBounds(10, 30, 300, 80);
+        infoText.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+
+        infoPanel.add(infoTitle);
+        infoPanel.add(infoText);
+
+        rightPanel.add(infoPanel);
 
         // Buttons
         bLogin = new JButton("Login");
-        bLogin.setBounds(80, 180, 120, 40);
+        bLogin.setBounds(100, 300, 120, 40);
         bLogin.setFont(new Font("Arial", Font.BOLD, 15));
-        bLogin.setBackground(new Color(29, 88, 184));
+        bLogin.setBackground(new Color(40, 75, 140));
         bLogin.setForeground(Color.WHITE);
         bLogin.setFocusable(false);
         bLogin.addActionListener(this::logFunc);
-        panel.add(bLogin);
 
         bRegister = new JButton("Register");
-        bRegister.setBounds(220, 180, 120, 40);
+        bRegister.setBounds(240, 300, 120, 40);
         bRegister.setFont(new Font("Arial", Font.BOLD, 15));
         bRegister.setBackground(new Color(41, 143, 84));
         bRegister.setForeground(Color.WHITE);
         bRegister.setFocusable(false);
         bRegister.addActionListener(this::regFunc);
-        panel.add(bRegister);
+
+        rightPanel.add(bLogin);
+        rightPanel.add(bRegister);
+
+        // ======================
+        // ADD PANELS
+        // ======================
+        loginPanel.add(leftPanel);
+        loginPanel.add(rightPanel);
     }
 
-    // 🔥 FIXED login logic
+    // FIXED login logic
     public void logFunc(ActionEvent e) {
         String username = tName.getText().trim();
-        String password = tPassword.getText().trim();
+        String password = String.valueOf(tPassword.getPassword()).trim();
 
-        // 🔥 Proper empty + placeholder check
+        // Proper empty + placeholder check
         if (username.isEmpty() || password.isEmpty()
                 || username.equals("Enter username")
                 || password.equals("Enter password")) {
@@ -177,9 +224,9 @@ public class LoginPage {
 
     public void regFunc(ActionEvent e) {
         String username = tName.getText().trim();
-        String password = tPassword.getText().trim();
+        String password = String.valueOf(tPassword.getPassword()).trim();
 
-        // 🔥 Proper empty + placeholder check
+        // Proper empty + placeholder check
         if (username.isEmpty() || password.isEmpty()
                 || username.equals("Enter username")
                 || password.equals("Enter password")) {

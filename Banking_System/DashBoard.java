@@ -25,7 +25,7 @@ public class DashBoard {
 
         // Intializing services
         accountService = new AccountService();
-  
+
         // MAIN PANEL
         dashPanel = new JPanel();
         dashPanel.setLayout(null);
@@ -152,8 +152,12 @@ public class DashBoard {
         // LOGOUT ACTION
         // ======================
         // Action Events
-        bLogout.addActionListener(e -> cl.show(mainPanel, "login"));
-        
+        bLogout.addActionListener(e -> {
+            cl.show(mainPanel, "login");
+            LoginPage.CurrentuserId = 0;
+            LoginPage.CurrentUsername = null;
+        });
+
         bRefresh.addActionListener(e -> {
             double balance = accountService.getBalance(LoginPage.CurrentuserId);
             balanceLabel.setText("₹ " + String.format("%.2f", balance));
@@ -285,12 +289,12 @@ public class DashBoard {
     }
 
     public void startClock() {
-    javax.swing.Timer timer = new javax.swing.Timer(1000, e -> {
-        String currentTime = java.time.LocalTime.now()
-                .format(java.time.format.DateTimeFormatter.ofPattern("hh:mm:ss a"));
+        javax.swing.Timer timer = new javax.swing.Timer(1000, e -> {
+            String currentTime = java.time.LocalTime.now()
+                    .format(java.time.format.DateTimeFormatter.ofPattern("hh:mm:ss a"));
 
-        time.setText("Time: " + currentTime);
-    });
-    timer.start();
-}
+            time.setText("Time: " + currentTime);
+        });
+        timer.start();
+    }
 }

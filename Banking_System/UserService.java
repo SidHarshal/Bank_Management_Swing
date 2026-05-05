@@ -6,6 +6,7 @@ import java.sql.ResultSet;
 import java.sql.SQLIntegrityConstraintViolationException;
 import java.sql.Statement;
 import java.util.*;
+import java.security.MessageDigest;
 
 public class UserService {
 
@@ -27,7 +28,8 @@ public class UserService {
             // System.out.println("Password: " + password);
 
             ps.setString(1, username);
-            ps.setString(2, password);
+            String hashedPassword = hashPassword(password);
+            ps.setString(2, hashedPassword);
 
             ResultSet rs = ps.executeQuery();
 
@@ -56,11 +58,12 @@ public class UserService {
                 PreparedStatement ps = con.prepareStatement(userQuery, Statement.RETURN_GENERATED_KEYS)) {
 
             ps.setString(1, username);
-            ps.setString(2, password);
+            String hashedPassword = hashPassword(password);
+            ps.setString(2, hashedPassword);
 
             ps.executeUpdate();
 
-            // 🔥 Get generated user_id
+            // Get generated user_id
             ResultSet rs = ps.getGeneratedKeys();
             if (rs.next()) {
                 int userId = rs.getInt(1);
@@ -81,5 +84,23 @@ public class UserService {
         }
 
         return false;
+    }
+
+    public String hashPassword(String password) {
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            byte[] hashBytes = md.digest(password.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+
+            StringBuilder sb = new StringBuilder();
+            for (byte b : hashBytes) {
+                sb.append(String.format("%02x", b));
+            }
+
+            return sb.toString();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return null;
     }
 }
