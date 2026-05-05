@@ -159,8 +159,8 @@ public class DashBoard {
         });
 
         bRefresh.addActionListener(e -> {
-            double balance = accountService.getBalance(LoginPage.CurrentuserId);
-            balanceLabel.setText("₹ " + String.format("%.2f", balance));
+            loadBalance();
+             transactionPage.refresh();
         });
 
         bTransactions.addActionListener(e -> {
@@ -284,8 +284,16 @@ public class DashBoard {
     }
 
     public void loadBalance() {
-        double balance = accountService.getBalance(LoginPage.CurrentuserId);
-        balanceLabel.setText("₹ " + String.format("%.2f", balance));
+
+        new Thread(() -> {
+
+            double balance = accountService.getBalance(LoginPage.CurrentuserId);
+
+            SwingUtilities.invokeLater(() -> {
+                balanceLabel.setText("₹ " + String.format("%.2f", balance));
+            });
+
+        }).start();
     }
 
     public void startClock() {

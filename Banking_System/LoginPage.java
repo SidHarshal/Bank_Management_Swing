@@ -14,6 +14,7 @@ public class LoginPage {
     JButton bLogin, bRegister;
     JLabel heading;
     UserService userService;
+    JLabel loadingLabel;
 
     // UserID and Username
     public static int CurrentuserId;
@@ -179,6 +180,12 @@ public class LoginPage {
         bRegister.setFocusable(false);
         bRegister.addActionListener(this::regFunc);
 
+        loadingLabel = new JLabel("");
+        loadingLabel.setBounds(100, 350, 300, 30);
+        loadingLabel.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        loadingLabel.setForeground(new Color(40, 75, 140));
+        rightPanel.add(loadingLabel);
+
         rightPanel.add(bLogin);
         rightPanel.add(bRegister);
 
@@ -191,56 +198,89 @@ public class LoginPage {
 
     // FIXED login logic
     public void logFunc(ActionEvent e) {
-        String username = tName.getText().trim();
-        String password = String.valueOf(tPassword.getPassword()).trim();
 
-        // Proper empty + placeholder check
-        if (username.isEmpty() || password.isEmpty()
-                || username.equals("Enter username")
-                || password.equals("Enter password")) {
+        bLogin.setEnabled(false);
+        loadingLabel.setText("Logging in...");
 
-            JOptionPane.showMessageDialog(loginPanel, "Fields cannot be empty");
-            return;
-        }
+        new Thread(() -> {
 
-        int userId = userService.login(username, password);
-        if (userId != -1) {
-            JOptionPane.showMessageDialog(loginPanel, "Login Successful");
+            String username = tName.getText().trim();
+            String password = String.valueOf(tPassword.getPassword()).trim();
 
-            CurrentuserId = userId;
-            CurrentUsername = username;
+            if (username.isEmpty() || password.isEmpty()
+                    || username.equals("Enter username")
+                    || password.equals("Enter password")) {
 
-            // System.out.println("Logged in UserID: " + CurrentuserId);
-            // System.out.println("Logged in Username: " + CurrentUsername);
+                SwingUtilities.invokeLater(() -> {
+                    JOptionPane.showMessageDialog(loginPanel, "Fields cannot be empty");
+                    loadingLabel.setText("");
+                    bLogin.setEnabled(true);
+                });
+                return;
+            }
 
-            // Switch the Screen to Dashboard
-            cl.show(mainPanel, "dashboard");
-            dash.updateWelcome(); // Update welcome message with username
-            dash.loadBalance(); // Load and display current balance
-        } else {
-            JOptionPane.showMessageDialog(loginPanel, "Invalid username or password");
-        }
+            int userId = userService.login(username, password);
+
+            SwingUtilities.invokeLater(() -> {
+
+                loadingLabel.setText("");
+                bLogin.setEnabled(true);
+
+                if (userId != -1) {
+                    JOptionPane.showMessageDialog(loginPanel, "Login Successful");
+
+                    CurrentuserId = userId;
+                    CurrentUsername = username;
+
+                    cl.show(mainPanel, "dashboard");
+                    dash.updateWelcome();
+                    dash.loadBalance();
+
+                } else {
+                    JOptionPane.showMessageDialog(loginPanel, "Invalid username or password");
+                }
+            });
+
+        }).start();
     }
 
     public void regFunc(ActionEvent e) {
-        String username = tName.getText().trim();
-        String password = String.valueOf(tPassword.getPassword()).trim();
 
-        // Proper empty + placeholder check
-        if (username.isEmpty() || password.isEmpty()
-                || username.equals("Enter username")
-                || password.equals("Enter password")) {
+        bRegister.setEnabled(false);
+        loadingLabel.setText("Registering...");
 
-            JOptionPane.showMessageDialog(loginPanel, "Fields cannot be empty");
-            return;
-        }
+        new Thread(() -> {
 
-        if (userService.register(username, password)) {
-            JOptionPane.showMessageDialog(loginPanel,
-                    "Registration Successful\nYou can now login with your credentials");
-        } else {
-            JOptionPane.showMessageDialog(loginPanel, "Username already exists");
-        }
+            String username = tName.getText().trim();
+            String password = String.valueOf(tPassword.getPassword()).trim();
 
+            if (username.isEmpty() || password.isEmpty()
+                    || username.equals("Enter username")
+                    || password.equals("Enter password")) {
+
+                SwingUtilities.invokeLater(() -> {
+                    JOptionPane.showMessageDialog(loginPanel, "Fields cannot be empty");
+                    loadingLabel.setText("");
+                    bRegister.setEnabled(true);
+                });
+                return;
+            }
+
+            boolean success = userService.register(username, password);
+
+            SwingUtilities.invokeLater(() -> {
+
+                loadingLabel.setText("");
+                bRegister.setEnabled(true);
+
+                if (success) {
+                    JOptionPane.showMessageDialog(loginPanel,
+                            "Registration Successful\nYou can now login");
+                } else {
+                    JOptionPane.showMessageDialog(loginPanel, "Username already exists");
+                }
+            });
+
+        }).start();
     }
 }
